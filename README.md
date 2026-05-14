@@ -7,7 +7,7 @@
 ### 1. Клонировать и перейти в папку
 
 ```bash
-git clone <url>
+git clone https://github.com/Zehsuz/schedule-flask.git
 cd flask_schedule
 ```
 
