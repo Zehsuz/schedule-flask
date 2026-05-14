@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Профиль — Расписание ЭК{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Профиль</h1>
+        {% if current_user.is_admin %}
+        <a href="/admin"
+           class="text-xs bg-gray-900 text-white rounded-lg px-3 py-1.5 hover:bg-gray-700 transition">
+            Панель администратора →
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Информация об аккаунте -->
+    <div class="bg-white border border-gray-200 rounded-xl p-5 mb-4">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Аккаунт</h2>
+        <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+                <span class="text-gray-500">Email</span>
+                <span class="text-gray-900 font-medium">{{ current_user.email }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500">Роль</span>
+                <span class="{% if current_user.is_admin %}text-amber-600 font-medium{% else %}text-gray-600{% endif %}">
+                    {% if current_user.is_admin %}Администратор{% else %}Пользователь{% endif %}
+                </span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500">Регистрация</span>
+                <span class="text-gray-600">{{ current_user.created_at[:10] }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма редактирования -->
+    <div class="bg-white border border-gray-200 rounded-xl p-5 mb-4">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">Настройки</h2>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Отображаемое имя</label>
+                <input id="usernameInput"
+                    type="text"
+                    value="{{ current_user.username or '' }}"
+                    placeholder="Как вас называть?"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Учебная группа</label>
+                <select id="groupSelect"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white">
+                    <option value="">— Не выбрана —</option>
+                    {% for g in groups %}
+                    <option value="{{ g.id }}"
+                        {% if current_user.group_id == g.id %}selected{% endif %}>
+                        {{ g.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if current_user.group_name %}
+                <p class="text-xs text-gray-400 mt-1">
+                    Текущая: <span id="currentGroup" class="font-medium text-gray-600">{{ current_user.group_name }}</span>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Сообщение -->
+        <div id="profileMsg" class="hidden mt-4 text-sm rounded-lg px-3 py-2 border"></div>
+
+        <button onclick="saveProfile()"
+            class="mt-4 w-full bg-gray-900 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-700 transition">
+            Сохранить изменения
+        </button>
+    </div>
+
+    <!-- Расписание выбранной группы -->
+    <div id="scheduleLink" class="{% if not current_user.group_id %}hidden{% endif %}">
+        <a href="/schedule?group={{ current_user.group_name or '' }}&day=today"
+           id="scheduleLinkEl"
+           class="block bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-sm text-gray-600 hover:bg-gray-100 transition">
+            Перейти к расписанию группы
+            <span class="font-medium text-gray-900" id="groupLinkName">{{ current_user.group_name or '' }}</span> →
+        </a>
+    </div>
+
+</div>
+
+<script>
+async function saveProfile() {
+    const username = document.getElementById('usernameInput').value.trim();
+    const groupRaw = document.getElementById('groupSelect').value;
+    const group_id = groupRaw ? parseInt(groupRaw) : null;
+
+    const res = await fetch('/api/profile', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username, group_id})
+    });
+    const data = await res.json();
+
+    const msgEl = document.getElementById('profileMsg');
+    msgEl.textContent = data.message;
+    msgEl.className = `mt-4 text-sm rounded-lg px-3 py-2 border ${
+        data.success
+            ? 'bg-green-50 border-green-200 text-green-700'
+            : 'bg-red-50 border-red-200 text-red-700'
+    }`;
+    msgEl.classList.remove('hidden');
+
+    if (data.success && data.data.group_name) {
+        // Обновляем ссылку на расписание
+        const linkEl = document.getElementById('scheduleLinkEl');
+        linkEl.href = `/schedule?group=${encodeURIComponent(data.data.group_name)}&day=today`;
+        document.getElementById('groupLinkName').textContent = data.data.group_name;
+        document.getElementById('scheduleLink').classList.remove('hidden');
+
+        const curGroup = document.getElementById('currentGroup');
+        if (curGroup) curGroup.textContent = data.data.group_name;
+    }
+
+    setTimeout(() => msgEl.classList.add('hidden'), 3000);
+}
+</script>
+{% endblock %}

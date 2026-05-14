@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Замены — {{ today_display }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-1">Замены</h1>
+    <p class="text-gray-500 text-sm">{{ today_display }}</p>
+</div>
+
+{% if subs_list %}
+    {% for entry in subs_list %}
+    <div class="mb-6">
+        <h2 class="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+            {{ entry.group_name }}
+        </h2>
+        <div class="space-y-2">
+            {% for sub in entry.substitutions %}
+            {% set added = sub.added_lesson %}
+            {% set removed = sub.removed_lesson %}
+            <div class="bg-white border border-amber-200 rounded-lg px-4 py-3 flex gap-4">
+                <div class="text-right min-w-[52px] shrink-0">
+                    <div class="text-xs font-bold text-gray-500">{{ sub.lesson_number }} пара</div>
+                    {% if removed.subgroup %}<div class="text-xs text-gray-400">{{ removed.subgroup }} пгр</div>{% endif %}
+                </div>
+                <div class="w-px bg-amber-200 self-stretch shrink-0"></div>
+                <div class="flex-1 min-w-0">
+                    {% if removed.subject and removed.subject != '-' %}
+                    <div class="text-xs text-gray-400 line-through mb-0.5">{{ removed.subject }}</div>
+                    {% endif %}
+                    <div class="font-medium text-sm text-gray-900 leading-snug">{{ added.subject }}</div>
+                    {% if added.teacher and added.teacher != '-' %}
+                    <div class="text-xs text-gray-500 mt-0.5">{{ added.teacher }}</div>
+                    {% endif %}
+                    {% if added.classroom and added.classroom != '-' %}
+                    <div class="text-xs text-gray-400 mt-0.5">Каб. {{ added.classroom }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-20 text-gray-400">
+        <div class="text-4xl mb-3">✅</div>
+        <p class="text-sm">На сегодня замен нет</p>
+    </div>
+{% endif %}
+{% endblock %}

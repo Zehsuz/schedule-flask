@@ -1,0 +1,25 @@
+# Окружение
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Секреты
+.env
+
+# База данных и данные во время работы
+data/schedule.db
+data/substitutions/
+logs/
+DEVELOPER.md
+
+# Временные файлы
+temp_*.xlsx
+*.tmp
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace

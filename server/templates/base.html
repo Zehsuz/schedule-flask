@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Расписание ЭК{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        yellow: { 50: '#fefce8', 100: '#fef9c3', 400: '#facc15', 500: '#eab308', 600: '#ca8a04' },
+                        green:  { 50: '#f0fdf4', 100: '#dcfce7', 400: '#4ade80', 500: '#22c55e', 600: '#16a34a' },
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col text-gray-800">
+
+<!-- Навбар -->
+<header class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="font-bold text-lg tracking-tight text-gray-900 hover:text-gray-600 transition">
+            📚 Расписание ЭК
+        </a>
+        <nav class="flex items-center gap-4 text-sm font-medium">
+            <a href="/" class="text-gray-600 hover:text-gray-900 transition">Главная</a>
+            <a href="/substitutions" class="text-gray-600 hover:text-gray-900 transition">Замены</a>
+
+            {% if current_user %}
+                {% if current_user.is_admin %}
+                <a href="/admin" class="text-gray-600 hover:text-gray-900 transition">Админ</a>
+                {% endif %}
+                <a href="/profile"
+                   class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg px-3 py-1.5 transition">
+                    <span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>
+                    <span class="text-gray-800">{{ current_user.username or current_user.email.split('@')[0] }}</span>
+                </a>
+                <a href="/logout" class="text-gray-400 hover:text-red-500 transition text-xs">Выйти</a>
+            {% else %}
+                <a href="/login"
+                   class="bg-gray-900 text-white rounded-lg px-3 py-1.5 hover:bg-gray-700 transition text-sm">
+                    Войти
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<!-- Индикатор недели -->
+{% if week_type is defined %}
+<div class="{% if week_type == 'yellow' %}bg-yellow-50 border-yellow-200{% else %}bg-green-50 border-green-200{% endif %} border-b">
+    <div class="max-w-4xl mx-auto px-4 py-1.5 text-xs text-center font-medium
+        {% if week_type == 'yellow' %}text-yellow-700{% else %}text-green-700{% endif %}">
+        {{ week_emoji }} Сейчас {{ week_name }}
+    </div>
+</div>
+{% endif %}
+
+<!-- Контент -->
+<main class="flex-1 max-w-4xl mx-auto w-full px-4 py-6">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Футер -->
+<footer class="bg-white border-t mt-auto">
+    <div class="max-w-4xl mx-auto px-4 py-3 text-center text-xs text-gray-400">
+        Электростальский колледж
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Панель администратора{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Панель администратора</h1>
+        <span class="text-xs text-gray-400">{{ current_user.email }}</span>
+    </div>
+
+    <!-- Сообщение об операции -->
+    {% if message %}
+    <div class="mb-4 text-sm rounded-lg px-4 py-3 border
+        {% if '✅' in message %}bg-green-50 border-green-200 text-green-700
+        {% else %}bg-red-50 border-red-200 text-red-700{% endif %}">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <!-- Статистика -->
+    {% if stats %}
+    <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <div class="text-3xl font-bold text-gray-900">{{ stats.groups }}</div>
+            <div class="text-xs text-gray-500 mt-1">Групп</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <div class="text-3xl font-bold text-gray-900">{{ stats.web_users }}</div>
+            <div class="text-xs text-gray-500 mt-1">Веб-юзеров</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <div class="text-3xl font-bold text-gray-900">{{ stats.tg_users }}</div>
+            <div class="text-xs text-gray-500 mt-1">Telegram</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Загрузка замен -->
+    <div class="bg-white border border-gray-200 rounded-xl p-5 mb-4">
+        <h2 class="text-base font-semibold mb-1 text-gray-800">Загрузить замены</h2>
+        <p class="text-xs text-gray-400 mb-4">Excel-файл (.xlsx) с листом замен</p>
+        <form method="post" action="/admin/upload" enctype="multipart/form-data" class="space-y-3">
+            <input
+                type="file" name="file" accept=".xlsx" required
+                class="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3
+                       file:rounded-lg file:border-0 file:text-sm file:font-medium
+                       file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 transition">
+            <button type="submit"
+                class="w-full bg-gray-900 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-700 transition">
+                Загрузить
+            </button>
+        </form>
+    </div>
+
+    <!-- Очистка замен -->
+    <div class="bg-white border border-gray-200 rounded-xl p-5 mb-4">
+        <h2 class="text-base font-semibold mb-1 text-gray-800">Удалить старые замены</h2>
+        <p class="text-xs text-gray-400 mb-4">Удаляет замены старше указанного количества дней</p>
+        <form method="post" action="/admin/clear" class="flex gap-2 items-center">
+            <input type="number" name="days" value="7" min="1" max="365"
+                class="w-20 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            <span class="text-sm text-gray-500">дней</span>
+            <button type="submit"
+                class="ml-auto bg-red-50 text-red-700 border border-red-200 rounded-lg px-4 py-2 text-sm font-medium hover:bg-red-100 transition">
+                Удалить
+            </button>
+        </form>
+    </div>
+
+    <a href="/profile" class="block text-center text-gray-400 hover:text-gray-700 text-sm py-2 transition">
+        ← Вернуться в профиль
+    </a>
+
+</div>
+{% endblock %}

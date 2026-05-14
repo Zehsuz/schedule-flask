@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Расписание ЭК — Выбор группы{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-gray-900 mb-1">Расписание занятий</h1>
+        <p class="text-gray-500 text-sm">Выберите группу, чтобы посмотреть расписание</p>
+    </div>
+
+    <!-- Поиск -->
+    <div class="mb-4">
+        <input
+            type="text"
+            id="groupSearch"
+            placeholder="Поиск группы..."
+            oninput="filterGroups(this.value)"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white"
+        >
+    </div>
+
+    <!-- Список групп -->
+    <div id="groupList" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {% for g in groups %}
+        <a href="/schedule?group={{ g.name }}&day=today"
+           data-name="{{ g.name | lower }}"
+           class="group-card bg-white border border-gray-200 rounded-lg px-4 py-3 text-sm font-medium text-center
+                  hover:bg-gray-900 hover:text-white hover:border-gray-900 transition cursor-pointer">
+            {{ g.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div id="noResults" class="hidden text-center text-gray-400 text-sm py-8">
+        Группа не найдена
+    </div>
+</div>
+
+<script>
+function filterGroups(query) {
+    const q = query.toLowerCase().trim();
+    const cards = document.querySelectorAll('.group-card');
+    let visible = 0;
+    cards.forEach(card => {
+        const match = card.dataset.name.includes(q);
+        card.classList.toggle('hidden', !match);
+        if (match) visible++;
+    });
+    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
+}
+</script>
+{% endblock %}

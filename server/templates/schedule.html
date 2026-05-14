@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ group }} — Расписание{% endblock %}
+
+{% block content %}
+
+{# ── Макрос: карточка пары ───────────────────────────────────────────────── #}
+{% macro lesson_card(lesson) %}
+{% set is_sub = lesson.get('is_substitution', False) %}
+<div class="bg-white border rounded-lg px-4 py-3 flex gap-4
+            {% if is_sub %}border-amber-300 bg-amber-50{% else %}border-gray-200{% endif %}">
+
+    <div class="text-right min-w-[52px] shrink-0">
+        <div class="text-xs font-bold text-gray-500">{{ lesson.lesson_number }} пара</div>
+        {% if lesson.start_time %}
+        <div class="text-xs text-gray-400 whitespace-nowrap">{{ lesson.start_time }}–{{ lesson.end_time }}</div>
+        {% endif %}
+    </div>
+
+    <div class="w-px bg-gray-200 self-stretch shrink-0"></div>
+
+    <div class="flex-1 min-w-0">
+        <div class="font-medium text-sm text-gray-900 leading-snug">
+            {{ lesson.subject }}
+            {% if is_sub %}<span class="ml-1 text-xs text-amber-600 font-normal">(замена)</span>{% endif %}
+        </div>
+        {% if lesson.teacher %}
+        <div class="text-xs text-gray-500 mt-0.5">{{ lesson.teacher }}</div>
+        {% endif %}
+        {% if lesson.classroom %}
+        <div class="text-xs text-gray-400 mt-0.5">Каб. {{ lesson.classroom }}</div>
+        {% endif %}
+        {% if lesson.subgroup %}
+        <div class="text-xs text-gray-400 mt-0.5 italic">{{ lesson.subgroup }} подгруппа</div>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{# ── Макрос: нет пар ─────────────────────────────────────────────────────── #}
+{% macro empty_state() %}
+<div class="text-center py-16 text-gray-400">
+    <div class="text-4xl mb-3">📭</div>
+    <p class="text-sm">Пар не найдено</p>
+</div>
+{% endmacro %}
+
+<!-- Шапка -->
+<div class="flex items-center gap-3 mb-5">
+    <a href="/" class="text-gray-400 hover:text-gray-700 transition text-sm">← Группы</a>
+    <h1 class="text-xl font-bold text-gray-900">{{ group }}</h1>
+</div>
+
+<!-- Вкладки -->
+<div class="flex gap-1 mb-5 bg-gray-100 rounded-lg p-1 w-fit">
+    {% for tab_day, tab_label in [('today', 'Сегодня'), ('tomorrow', 'Завтра'), ('week', 'Неделя')] %}
+    <a href="/schedule?group={{ group }}&day={{ tab_day }}"
+       class="px-4 py-1.5 rounded-md text-sm font-medium transition
+              {% if day == tab_day %}bg-white shadow text-gray-900{% else %}text-gray-500 hover:text-gray-800{% endif %}">
+        {{ tab_label }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Метка дня -->
+<p class="text-gray-500 text-sm mb-4">{{ day_label }}</p>
+
+{% if day == 'week' %}
+    {% if lessons_by_day %}
+        {% for day_group in lessons_by_day %}
+        <div class="mb-6">
+            <h2 class="text-base font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-gray-300 inline-block"></span>
+                {{ day_group.day_name }}
+            </h2>
+            <div class="space-y-2">
+                {% for lesson in day_group.lessons %}
+                    {{ lesson_card(lesson) }}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        {{ empty_state() }}
+    {% endif %}
+{% else %}
+    {% if lessons %}
+        <div class="space-y-2">
+            {% for lesson in lessons %}
+                {{ lesson_card(lesson) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        {{ empty_state() }}
+    {% endif %}
+{% endif %}
+
+{% endblock %}

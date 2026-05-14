@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Вход — Расписание ЭК{% endblock %}
+
+{% block content %}
+<div class="max-w-sm mx-auto">
+
+    <!-- Таб-переключатель -->
+    <div class="flex gap-1 bg-gray-100 rounded-xl p-1 mb-6">
+        <button id="tabLogin" onclick="switchTab('login')"
+            class="flex-1 py-2 rounded-lg text-sm font-medium transition tab-btn tab-active">
+            Войти
+        </button>
+        <button id="tabRegister" onclick="switchTab('register')"
+            class="flex-1 py-2 rounded-lg text-sm font-medium transition tab-btn">
+            Регистрация
+        </button>
+    </div>
+
+    <!-- Сообщение об ошибке/успехе -->
+    <div id="alertBox" class="hidden mb-4 text-sm rounded-lg px-4 py-3 border"></div>
+
+    <!-- Форма входа -->
+    <div id="formLogin">
+        <div class="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+            <h2 class="text-base font-semibold text-gray-800">Вход в аккаунт</h2>
+
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Email</label>
+                <input id="loginEmail" type="email" placeholder="user@domain.ru"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Пароль</label>
+                <input id="loginPassword" type="password" placeholder="••••••••"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <button onclick="doLogin()"
+                class="w-full bg-gray-900 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-700 transition">
+                Войти
+            </button>
+            <p class="text-center text-xs text-gray-400">
+                Нет аккаунта?
+                <button onclick="switchTab('register')" class="text-gray-700 underline">Зарегистрироваться</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Форма регистрации -->
+    <div id="formRegister" class="hidden">
+        <div class="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
+            <h2 class="text-base font-semibold text-gray-800">Создать аккаунт</h2>
+
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Email <span class="text-red-400">*</span></label>
+                <input id="regEmail" type="email" placeholder="user@domain.ru"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Имя <span class="text-gray-300">(необязательно)</span></label>
+                <input id="regUsername" type="text" placeholder="Иван Петров"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Пароль <span class="text-red-400">*</span></label>
+                <input id="regPassword" type="password" placeholder="Мин. 8 символов, буква и цифра"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <div>
+                <label class="block text-xs text-gray-500 mb-1">Повтор пароля <span class="text-red-400">*</span></label>
+                <input id="regPasswordConfirm" type="password" placeholder="••••••••"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+            </div>
+            <button onclick="doRegister()"
+                class="w-full bg-gray-900 text-white rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-gray-700 transition">
+                Зарегистрироваться
+            </button>
+            <p class="text-center text-xs text-gray-400">
+                Уже есть аккаунт?
+                <button onclick="switchTab('login')" class="text-gray-700 underline">Войти</button>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const nextUrl = new URLSearchParams(window.location.search).get('next') || '/';
+
+function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+    document.getElementById('formRegister').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLogin').classList.toggle('tab-active', isLogin);
+    document.getElementById('tabRegister').classList.toggle('tab-active', !isLogin);
+    hideAlert();
+}
+
+function showAlert(msg, isError) {
+    const el = document.getElementById('alertBox');
+    el.textContent = msg;
+    el.className = `mb-4 text-sm rounded-lg px-4 py-3 border ${
+        isError ? 'bg-red-50 border-red-200 text-red-700' : 'bg-green-50 border-green-200 text-green-700'
+    }`;
+    el.classList.remove('hidden');
+}
+
+function hideAlert() {
+    document.getElementById('alertBox').classList.add('hidden');
+}
+
+async function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) { showAlert('Заполните все поля', true); return; }
+
+    const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (data.success) {
+        window.location.href = nextUrl;
+    } else {
+        showAlert(data.message, true);
+    }
+}
+
+async function doRegister() {
+    const email = document.getElementById('regEmail').value.trim();
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regPasswordConfirm').value;
+
+    if (!email || !password) { showAlert('Email и пароль обязательны', true); return; }
+    if (password !== confirm) { showAlert('Пароли не совпадают', true); return; }
+
+    const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, username, password})
+    });
+    const data = await res.json();
+    if (data.success) {
+        window.location.href = nextUrl;
+    } else {
+        showAlert(data.message, true);
+    }
+}
+
+// Позволяет отправлять формы по Enter
+['loginEmail','loginPassword'].forEach(id =>
+    document.getElementById(id).addEventListener('keydown', e => e.key === 'Enter' && doLogin())
+);
+['regEmail','regUsername','regPassword','regPasswordConfirm'].forEach(id =>
+    document.getElementById(id).addEventListener('keydown', e => e.key === 'Enter' && doRegister())
+);
+</script>
+
+<style>
+.tab-active { background: white; box-shadow: 0 1px 3px rgba(0,0,0,.1); color: #111; }
+.tab-btn:not(.tab-active) { color: #6b7280; }
+</style>
+{% endblock %}
